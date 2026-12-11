@@ -17,6 +17,12 @@ permissions:
   contents: read
   packages: write
 
+# If a newer push arrives while images are building, stop the older build so
+# "latest" always comes from the newest code.
+concurrency:
+  group: build-images-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-24.04
