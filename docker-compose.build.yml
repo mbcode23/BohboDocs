@@ -1,0 +1,10 @@
+# Build the images on this server instead of downloading them:
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+# The engine build takes one to several hours and needs about 30 GB of free disk.
+services:
+  app:
+    image: bohbo-docs-app:local
+    build: ./app
+  collabora:
+    image: bohbo-docs-engine:local
+    build: ./engine

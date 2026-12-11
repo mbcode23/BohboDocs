@@ -1,0 +1,18 @@
+{
+  "name": "bohbo-docs-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bohbo Docs: accounts, files and sharing around the Bohbo Docs editors",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^2.0.2",
+    "pg": "^8.13.1"
+  }
+}

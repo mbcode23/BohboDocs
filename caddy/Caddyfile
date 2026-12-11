@@ -1,0 +1,18 @@
+{$DOMAIN} {
+	encode gzip
+
+	# The editors (Bohbo Docs engine)
+	@engine path /browser/* /hosting/* /cool/* /lool/*
+	handle @engine {
+		reverse_proxy collabora:9980 {
+			flush_interval -1
+		}
+	}
+
+	# Everything else: accounts, file list, sharing
+	handle {
+		reverse_proxy app:3000
+	}
+
+	tls {$ACME_EMAIL}
+}

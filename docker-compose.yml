@@ -1,0 +1,73 @@
+# Bohbo Docs: run everything with   docker compose up -d
+# Settings come from the .env file (copy .env.example to .env first).
+
+name: bohbo-docs
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+      - collabora
+
+  app:
+    image: ghcr.io/${GITHUB_OWNER:-mbcode23}/bohbo-docs-app:latest
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: https://${DOMAIN}
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env}
+      DATABASE_URL: postgres://bohbo:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/bohbo_docs
+      COLLABORA_INTERNAL_URL: http://collabora:9980
+      WOPI_BASE_URL: http://app:3000
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-100}
+    volumes:
+      - files:/data/files
+    depends_on:
+      - db
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bohbo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: bohbo_docs
+    volumes:
+      - db:/var/lib/postgresql/data
+
+  collabora:
+    image: ghcr.io/${GITHUB_OWNER:-mbcode23}/bohbo-docs-engine:latest
+    restart: unless-stopped
+    environment:
+      DONT_GEN_SSL_CERT: "1"
+      # Only this Bohbo Docs app may open files in the editor.
+      aliasgroup1: http://app:3000
+      extra_params: >-
+        --o:ssl.enable=false
+        --o:ssl.termination=true
+        --o:server_name=${DOMAIN}
+        --o:storage.wopi.alias_groups[@mode]=groups
+        --o:storage.wopi.alias_groups.group[0].host=http://app:3000
+        --o:storage.wopi.alias_groups.group[0].host[@allow]=true
+        --o:admin_console.enable=false
+        --o:welcome.enable=false
+        --o:logging.level=warning
+
+volumes:
+  caddy_data:
+  caddy_config:
+  files:
+  db:

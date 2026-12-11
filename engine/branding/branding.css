@@ -1,0 +1,17 @@
+/* Bohbo Docs look for the editor. Change the colors here, then rebuild the engine. */
+:root {
+  --co-primary-element: #4b5a63 !important;
+  --co-primary-element-light: #547454 !important;
+  --co-txt-accent: #36424a !important;
+  --co-primary-text: #ffffff !important;
+}
+
+/* The editor's logo spot in the top-left corner. */
+#document-logo,
+.document-logo {
+  background-image: url('logo.png') !important;
+  background-repeat: no-repeat !important;
+  background-position: center left !important;
+  background-size: contain !important;
+  min-width: 40px !important;
+}
